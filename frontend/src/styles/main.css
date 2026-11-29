@@ -801,3 +801,11 @@ table.tabela tbody tr:last-child td {
 @media (max-width: 480px) {
   .login-card { padding: 26px 20px; }
 }
+
+.login-links { display:flex; justify-content:space-between; gap:12px; margin-top:18px; flex-wrap:wrap; }
+.login-links a { color:var(--cor-acento-hover); font-size:12px; font-weight:600; }
+.login-links a:hover { text-decoration:underline; }
+.pagina-cabecalho { display:flex; justify-content:space-between; align-items:center; margin-bottom:22px; }
+.pagina-cabecalho h1 { font-size:24px; margin-bottom:6px; }
+.pagina-cabecalho p { color:var(--cor-texto-suave); font-size:14px; }
+.formulario { max-width:520px; }
