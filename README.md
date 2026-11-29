@@ -2,11 +2,11 @@
 
 ![CI](https://github.com/valeskaandressa27-ai/api-clientes-fastapi/actions/workflows/ci.yml/badge.svg)
 
-🚀 **Acessar demonstração online (Preview):** [https://api-clientes-fastapi.vercel.app](https://api-clientes-fastapi.vercel.app)
+🚀 **Aplicação em produção na Vercel:** [https://api-clientes-fastapi.vercel.app](https://api-clientes-fastapi.vercel.app)
 
 📚 **Documentação da API (Swagger):** [https://api-clientes-fastapi.vercel.app/docs](https://api-clientes-fastapi.vercel.app/docs)
 
-Sistema SaaS multiempresa de gestão de clientes: back-end **FastAPI + PostgreSQL** e front-end **Vue 3 + TypeScript**, publicados como **uma única aplicação**. Cada empresa possui seu próprio espaço de dados, usuários e clientes.
+Sistema SaaS multiempresa de gestão de clientes: back-end **FastAPI + PostgreSQL** e front-end **Vue 3 + TypeScript**, publicados como **uma única aplicação** na Vercel. Cada empresa possui seu próprio espaço de dados, usuários e clientes. O cadastro de novas empresas é público; colaboradores entram por convite.
 
 
 ## Sumário
@@ -118,8 +118,13 @@ página do Vue, enquanto `/api/clientes` é o endpoint da API). Veja mais em
 | PUT    | /api/clientes/{id}         | Atualizar cliente                   |
 | DELETE | /api/clientes/{id}         | Excluir cliente                     |
 | GET    | /api/dashboard/resumo      | Métricas agregadas para o dashboard |
-| POST   | /api/auth/login             | Iniciar sessão administrativa       |
-| GET    | /api/auth/me                | Verificar sessão ativa              |
+| POST   | /api/auth/login             | Iniciar sessão                         |
+| GET    | /api/auth/me                | Verificar sessão ativa                  |
+| POST   | /api/auth/register          | Cadastrar empresa e primeira conta admin |
+| POST   | /api/auth/forgot-password   | Solicitar recuperação de senha       |
+| POST   | /api/auth/reset-password    | Redefinir senha com token             |
+| POST   | /api/auth/invitations       | Convidar colaborador (admin)          |
+| POST   | /api/auth/register-invitation | Concluir cadastro por convite       |
 | POST   | /api/auth/logout            | Encerrar sessão                     |
 | GET    | /health                    | Verificar API                       |
 | GET    | /docs                       | Swagger UI                          |
@@ -187,6 +192,8 @@ partir de `frontend/dist`.
 | `ADMIN_USERNAME` | Usuário administrativo definido pelo responsável pelo deploy |
 | `ADMIN_PASSWORD` | Senha administrativa forte e exclusiva; configurar como secret |
 | `AUTH_SECRET` | Segredo aleatório longo para assinar sessões; configurar como secret |
+| `APP_BASE_URL` | URL pública usada nos links de recuperação e convite |
+| `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASSWORD`, `SMTP_FROM`, `SMTP_STARTTLS` | Configuração de envio de e-mails; necessária para recuperação de senha e convites |
 
 **Front-end** (`frontend/.env`, veja `frontend/.env.example`)
 
@@ -236,6 +243,8 @@ docker run -p 8000:8000 --env-file .env customer-management-dashboard
 ```
 
 ## Deploy na Vercel
+
+A aplicação está publicada em produção em https://api-clientes-fastapi.vercel.app. O endpoint `/health` confirma a disponibilidade da API e a conexão com o PostgreSQL; a documentação interativa fica em `/docs`.
 
 A aplicação é publicada na Vercel em uma única origem (interface Vue e API FastAPI):
 
