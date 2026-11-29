@@ -6,7 +6,7 @@
 
 📚 Swagger: [Documentação da API](https://api-clientes-fastapi-1.onrender.com/docs)
 
-Sistema full-stack de gestão de clientes: back-end **FastAPI + PostgreSQL** e front-end **Vue 3 + TypeScript**, publicados como **uma única aplicação** (o FastAPI serve tanto a API REST quanto os arquivos estáticos do Vue).
+Sistema SaaS multiempresa de gestão de clientes: back-end **FastAPI + PostgreSQL** e front-end **Vue 3 + TypeScript**, publicados como **uma única aplicação**. Cada empresa possui seu próprio espaço de dados, usuários e clientes.
 
 
 ## Sumário
@@ -118,7 +118,7 @@ página do Vue, enquanto `/api/clientes` é o endpoint da API). Veja mais em
 | PUT    | /api/clientes/{id}         | Atualizar cliente                   |
 | DELETE | /api/clientes/{id}         | Excluir cliente                     |
 | GET    | /api/dashboard/resumo      | Métricas agregadas para o dashboard |
-| POST   | /api/auth/login             | Iniciar sessão administrativa       |
+| POST   | /api/auth/register           | Cadastrar empresa e primeiro administrador |\n| POST   | /api/auth/register-invitation | Concluir convite de colaborador |\n| POST   | /api/auth/invitations        | Convidar colaborador da empresa |\n| POST   | /api/auth/login             | Iniciar sessão da empresa       |
 | GET    | /api/auth/me                | Verificar sessão ativa              |
 | POST   | /api/auth/logout            | Encerrar sessão                     |
 | GET    | /health                    | Verificar API                       |
