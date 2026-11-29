@@ -1,0 +1,10 @@
+[project]
+name = "api-clientes-fastapi"
+version = "1.0.0"
+requires-python = ">=3.12"
+
+[tool.vercel]
+entrypoint = "main.py"
+
+[tool.vercel.scripts]
+build = "cd frontend && npm ci && npm run build"
