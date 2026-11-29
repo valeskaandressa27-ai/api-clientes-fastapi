@@ -2,11 +2,9 @@
 
 ![CI](https://github.com/valeskaandressa27-ai/api-clientes-fastapi/actions/workflows/ci.yml/badge.svg)
 
-🚀 **Aplicação na Vercel:** [https://api-clientes-fastapi.vercel.app](https://api-clientes-fastapi.vercel.app)
+🚀 **Aplicação em produção:** [https://api-clientes-fastapi.vercel.app](https://api-clientes-fastapi.vercel.app)
 
-🔁 **Instância anterior no Render:** [https://api-clientes-fastapi-1.onrender.com](https://api-clientes-fastapi-1.onrender.com)
-
-📚 **Swagger da instância Render:** [Documentação da API](https://api-clientes-fastapi-1.onrender.com/docs)
+📚 **Documentação da API (Swagger):** [https://api-clientes-fastapi.vercel.app/docs](https://api-clientes-fastapi.vercel.app/docs)
 
 Sistema SaaS multiempresa de gestão de clientes: back-end **FastAPI + PostgreSQL** e front-end **Vue 3 + TypeScript**, publicados como **uma única aplicação**. Cada empresa possui seu próprio espaço de dados, usuários e clientes.
 
@@ -23,7 +21,7 @@ Sistema SaaS multiempresa de gestão de clientes: back-end **FastAPI + PostgreSQ
 - [Banco de dados e migrations](#banco-de-dados-e-migrations)
 - [Testes](#testes)
 - [Docker](#docker)
-- [Deploy no Render (aplicação única)](#deploy-no-render-aplicação-única)
+- [Deploy na Vercel](#deploy-na-vercel)
 - [Segurança](#segurança)
 - [Decisões técnicas](#decisões-técnicas)
 
@@ -228,7 +226,7 @@ O `Dockerfile` é multi-stage:
    Python, copia o código do back-end e copia o `frontend/dist` gerado no
    stage anterior. Ao iniciar, roda `alembic upgrade head` e depois
    `uvicorn`, respeitando a variável `PORT` do ambiente (com fallback para
-   `8000` fora do Render).
+   `8000` fora do ambiente de deploy).
 
 Build e execução local (requer Docker instalado):
 
@@ -237,34 +235,15 @@ docker build -t customer-management-dashboard .
 docker run -p 8000:8000 --env-file .env customer-management-dashboard
 ```
 
-## Deploy no Render (aplicação única)
+## Deploy na Vercel
 
-Um único Web Service, sem Vercel e sem repositórios separados:
+A aplicação é publicada na Vercel em uma única origem (interface Vue e API FastAPI):
 
-1. Suba este projeto (como está, com a pasta `frontend/` incluída) para um
-   repositório no GitHub.
-2. No Render, crie um **Web Service** apontando para o repositório e
-   escolha o ambiente **Docker** — o `Dockerfile` é detectado
-   automaticamente e cuida de todo o build (Node + Python).
-3. Crie uma instância de **PostgreSQL** no Render (ou use um banco externo).
-4. Configure as variáveis de ambiente do Web Service:
-   - `DATABASE_URL`: a *Internal Database URL* do Postgres do Render,
-     trocando o prefixo `postgresql://` por `postgresql+psycopg://`
-   - `CORS_ORIGINS`: pode deixar o padrão, já que front-end e API são
-     servidos pela mesma origem em produção
-   - `ENVIRONMENT=production`
-5. **Não defina `VITE_API_URL`** no Web Service — variáveis `VITE_*` são
-   usadas apenas durante o *build* do front-end (stage 1 do Dockerfile) e,
-   deixando-a vazia, o Vue usa a própria origem automaticamente, que é o
-   comportamento correto em produção.
-6. Não configure porta fixa: o `CMD` do Dockerfile já lê `$PORT`, que o
-   Render injeta automaticamente.
-7. Deploy. Nos logs, confirme que `alembic upgrade head` rodou sem erro e
-   que apareceu "Your service is live".
-8. Verifique:
-   - `https://<seu-servico>.onrender.com/health` → `{"status":"ok"}`
-   - `https://<seu-servico>.onrender.com/` → Dashboard do Vue
-   - `https://<seu-servico>.onrender.com/docs` → Swagger da API
+- **Aplicação:** https://api-clientes-fastapi.vercel.app
+- **Health check:** https://api-clientes-fastapi.vercel.app/health
+- **Swagger:** https://api-clientes-fastapi.vercel.app/docs
+
+As variáveis de ambiente de produção e a conexão com o PostgreSQL devem ser configuradas nas configurações do projeto na Vercel. Não versione credenciais ou arquivos `.env`.
 
 ## Segurança
 
@@ -274,7 +253,7 @@ Um único Web Service, sem Vercel e sem repositórios separados:
 - A sessão usa cookie assinado, `HttpOnly`, `SameSite=Strict`, validade de 8 horas
   e atributo `Secure` em produção (HTTPS).
 - `AUTH_SECRET` deve ser um segredo aleatório longo e exclusivo, armazenado como
-  variável secreta no Render. Nunca reutilize uma chave de exemplo.
+  variável secreta na plataforma de deploy. Nunca reutilize uma chave de exemplo.
 - Se qualquer uma das três variáveis de autenticação estiver ausente, a API
   administrativa responde com `503` (fail closed); não existe fallback de senha.
 - `/health` permanece público para monitoramento e não retorna dados de clientes.
