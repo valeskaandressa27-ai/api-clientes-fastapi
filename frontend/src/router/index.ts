@@ -11,6 +11,30 @@ const router = createRouter({
       meta: { titulo: "Entrar", public: true },
     },
     {
+      path: "/recuperar-senha",
+      name: "recuperar-senha",
+      component: () => import("@/views/RecuperarSenhaView.vue"),
+      meta: { titulo: "Recuperar senha", public: true },
+    },
+    {
+      path: "/redefinir-senha",
+      name: "redefinir-senha",
+      component: () => import("@/views/RedefinirSenhaView.vue"),
+      meta: { titulo: "Redefinir senha", public: true },
+    },
+    {
+      path: "/cadastro",
+      name: "cadastro",
+      component: () => import("@/views/CadastroView.vue"),
+      meta: { titulo: "Cadastro", public: true },
+    },
+    {
+      path: "/usuarios",
+      name: "usuarios",
+      component: () => import("@/views/UsuariosView.vue"),
+      meta: { titulo: "Usuários", adminOnly: true },
+    },
+    {
       path: "/",
       name: "dashboard",
       component: () => import("@/views/DashboardView.vue"),
@@ -54,7 +78,8 @@ const router = createRouter({
 router.beforeEach(async (to) => {
   if (to.meta.public) return true;
   try {
-    await api.auth.me();
+    const sessao = await api.auth.me();
+    if (to.meta.adminOnly && sessao.role !== "admin") return { name: "dashboard" };
     return true;
   } catch {
     return { name: "login", query: { redirect: to.fullPath } };
