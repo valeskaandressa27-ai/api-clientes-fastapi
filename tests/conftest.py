@@ -6,7 +6,7 @@ os.environ.setdefault(
     "DATABASE_URL",
     "postgresql+psycopg://postgres:postgres@localhost:5432/clientes_test",
 )
-os.environ.setdefault("ADMIN_USERNAME", "test-admin")
+os.environ.setdefault("ADMIN_USERNAME", "admin@example.com")
 os.environ.setdefault("ADMIN_PASSWORD", "test-password-for-ci-only")
 os.environ.setdefault("AUTH_SECRET", "test-signing-secret-for-ci-only")
 
