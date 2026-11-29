@@ -42,7 +42,7 @@ def upgrade():
         if fk_name not in fks:
             op.create_foreign_key(fk_name, table, "empresas", ["empresa_id"], ["id"], ondelete="CASCADE")
 
-    # Remove global client uniqueness and replace it with tenant-scoped uniqueness.
+    # Add tenant lookup indexes for authenticated request scoping.\n    op.create_index("ix_usuarios_empresa_id", "usuarios", ["empresa_id"], unique=False)\n    op.create_index("ix_clientes_empresa_id", "clientes", ["empresa_id"], unique=False)\n    op.create_index("ix_tokens_acesso_empresa_id", "tokens_acesso", ["empresa_id"], unique=False)\n\n    # Remove global client uniqueness and replace it with tenant-scoped uniqueness.
     inspector = sa.inspect(bind)
     for index in inspector.get_indexes("clientes"):
         if index.get("unique") and index.get("column_names") in (["email"], ["cpf"]):
@@ -60,7 +60,7 @@ def upgrade():
 def downgrade():
     op.drop_constraint("fk_tokens_acesso_empresa_id_empresas", "tokens_acesso", type_="foreignkey")
     op.drop_column("tokens_acesso", "empresa_id")
-    op.drop_index("ix_clientes_empresa_cpf", table_name="clientes")
+    op.drop_index("ix_tokens_acesso_empresa_id", table_name="tokens_acesso")\n    op.drop_index("ix_clientes_empresa_id", table_name="clientes")\n    op.drop_index("ix_usuarios_empresa_id", table_name="usuarios")\n    op.drop_index("ix_clientes_empresa_cpf", table_name="clientes")
     op.drop_index("ix_clientes_empresa_email", table_name="clientes")
     op.create_index("ix_clientes_email", "clientes", ["email"], unique=True)
     op.create_index("ix_clientes_cpf", "clientes", ["cpf"], unique=True)
