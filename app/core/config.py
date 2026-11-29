@@ -24,3 +24,6 @@ class Settings(BaseSettings):
     @property
     def auth_is_configured(self) -> bool:
         return all((self.admin_username, self.admin_password, self.auth_secret))
+@lru_cache
+def get_settings() -> Settings:
+    return Settings()
