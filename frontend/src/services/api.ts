@@ -64,8 +64,12 @@ export const api = {
       await request("/auth/reset-password", { method: "POST", body: JSON.stringify({ token, senha }) });
     },
 
+    async cadastrarEmpresa(empresa: string, nome: string, email: string, senha: string): Promise<void> {
+      await request("/auth/register", { method: "POST", body: JSON.stringify({ empresa, nome, email, senha }) });
+    },
+
     async cadastrarConvite(token: string, nome: string, senha: string): Promise<void> {
-      await request("/auth/register", { method: "POST", body: JSON.stringify({ token, nome, senha }) });
+      await request("/auth/register-invitation", { method: "POST", body: JSON.stringify({ token, nome, senha }) });
     },
 
     async convidar(email: string, nome: string): Promise<void> {
