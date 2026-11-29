@@ -2,11 +2,13 @@
 
 ![CI](https://github.com/valeskaandressa27-ai/api-clientes-fastapi/actions/workflows/ci.yml/badge.svg)
 
-🚀 Aplicação online: [https://api-clientes-fastapi-1.onrender.com](https://api-clientes-fastapi-1.onrender.com)
+🚀 **Aplicação na Vercel:** [https://api-clientes-fastapi.vercel.app](https://api-clientes-fastapi.vercel.app)
 
-📚 Swagger: [Documentação da API](https://api-clientes-fastapi-1.onrender.com/docs)
+🔁 **Instância anterior no Render:** [https://api-clientes-fastapi-1.onrender.com](https://api-clientes-fastapi-1.onrender.com)
 
-Sistema full-stack de gestão de clientes: back-end **FastAPI + PostgreSQL** e front-end **Vue 3 + TypeScript**, publicados como **uma única aplicação** (o FastAPI serve tanto a API REST quanto os arquivos estáticos do Vue).
+📚 **Swagger da instância Render:** [Documentação da API](https://api-clientes-fastapi-1.onrender.com/docs)
+
+Sistema SaaS multiempresa de gestão de clientes: back-end **FastAPI + PostgreSQL** e front-end **Vue 3 + TypeScript**, publicados como **uma única aplicação**. Cada empresa possui seu próprio espaço de dados, usuários e clientes.
 
 
 ## Sumário
