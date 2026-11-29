@@ -17,7 +17,7 @@ def test_login_com_credenciais_invalidas(unauthenticated_client):
 def test_login_valido_emite_cookie_http_only(unauthenticated_client):
     resposta = unauthenticated_client.post(
         "/api/auth/login",
-        json={"username": "test-admin", "password": "test-password-for-ci-only"},
+        json={"username": "admin@example.com", "password": "test-password-for-ci-only"},
     )
     assert resposta.status_code == 200
     set_cookie = resposta.headers["set-cookie"].lower()
