@@ -7,7 +7,7 @@ from sqlalchemy import engine_from_config, pool
 
 from app.core.config import get_settings
 from app.database.session import Base
-from app.models import cliente  # noqa: F401  (garante o registro do modelo)
+from app.models import cliente, usuario  # noqa: F401  (registra todos os modelos)
 
 config = context.config
 
