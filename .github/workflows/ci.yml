@@ -2,7 +2,7 @@ name: CI
 
 on:
   push:
-    branches: [main]
+    branches: [main, feat/vercel-deployment, feat/secure-auth-recovery]
   pull_request:
     branches: [main]
 
