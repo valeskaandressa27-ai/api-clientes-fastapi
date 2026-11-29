@@ -60,6 +60,10 @@ async function entrar() {
           {{ carregando ? "Entrando..." : "Entrar" }}
         </button>
       </form>
+      <div class="login-links">
+        <router-link to="/recuperar-senha">Esqueci minha senha</router-link>
+        <router-link to="/cadastro">Cadastre-se por convite</router-link>
+      </div>
       <p class="login-footnote">Sua sessão é protegida por cookie seguro e expira após 8 horas.</p>
     </section>
   </main>
