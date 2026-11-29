@@ -46,8 +46,8 @@ async function entrar() {
 
       <form @submit.prevent="entrar">
         <label class="campo">
-          <span class="campo__rotulo">Usuário</span>
-          <input v-model="username" class="campo__input" type="text" autocomplete="username"
+          <span class="campo__rotulo">E-mail</span>
+          <input v-model="username" class="campo__input" type="email" autocomplete="username"
                  required maxlength="128" :disabled="carregando" />
         </label>
         <label class="campo">
