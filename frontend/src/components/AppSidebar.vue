@@ -20,6 +20,9 @@ const emit = defineEmits<{ fechar: [] }>();
         </svg>
         Dashboard
       </router-link>
+      <router-link to="/usuarios" class="sidebar__link" @click="emit('fechar')">
+        Usuários
+      </router-link>
       <router-link to="/clientes" class="sidebar__link" @click="emit('fechar')">
         <svg class="sidebar__icone" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
           <circle cx="9" cy="8" r="3.2" />

@@ -1,64 +1,50 @@
-"""Autenticação por sessão assinada em cookie HttpOnly."""
-
-import hmac
+import hashlib, hmac, secrets
 from typing import Any
-
-from fastapi import HTTPException, Request, status
+from fastapi import HTTPException, Request
 from itsdangerous import BadSignature, SignatureExpired, URLSafeTimedSerializer
-
+from sqlalchemy import select
+from sqlalchemy.orm import Session
 from app.core.config import get_settings
-
+from app.models.usuario import Usuario
 COOKIE_NAME = "cm_admin_session"
 SESSION_MAX_AGE_SECONDS = 8 * 60 * 60
-
-
-def _serializer() -> URLSafeTimedSerializer:
-    settings = get_settings()
-    if not settings.auth_is_configured:
-        raise HTTPException(
-            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
-            detail="Autenticação ainda não configurada no servidor.",
-        )
-    return URLSafeTimedSerializer(settings.auth_secret, salt="customer-management-session")
-
-
-def autenticar_credenciais(username: str, password: str) -> bool:
-    settings = get_settings()
-    if not settings.auth_is_configured:
-        return False
-    usuario_valido = hmac.compare_digest(username.encode(), settings.admin_username.encode())
-    senha_valida = hmac.compare_digest(password.encode(), settings.admin_password.encode())
-    return usuario_valido and senha_valida
-
-
-def criar_cookie_sessao(username: str) -> str:
-    return _serializer().dumps({"sub": username})
-
-
+PBKDF2_ITERATIONS = 600_000
+def hash_senha(senha: str) -> str:
+    salt = secrets.token_bytes(16)
+    digest = hashlib.pbkdf2_hmac("sha256", senha.encode(), salt, PBKDF2_ITERATIONS)
+    return "pbkdf2_sha256$" + str(PBKDF2_ITERATIONS) + "$" + salt.hex() + "$" + digest.hex()
+def verificar_senha(senha: str, senha_hash: str) -> bool:
+    try:
+        algoritmo, iteracoes, salt_hex, digest_hex = senha_hash.split("$", 3)
+        if algoritmo != "pbkdf2_sha256": return False
+        calculado = hashlib.pbkdf2_hmac("sha256", senha.encode(), bytes.fromhex(salt_hex), int(iteracoes))
+        return hmac.compare_digest(calculado.hex(), digest_hex)
+    except (ValueError, TypeError): return False
+def _serializer():
+    secret = get_settings().auth_secret
+    if not secret: raise HTTPException(status_code=503, detail="Autenticação ainda não configurada no servidor.")
+    return URLSafeTimedSerializer(secret, salt="customer-management-session")
+def autenticar_credenciais(db: Session, email: str, password: str) -> Usuario | None:
+    cfg = get_settings(); normalized = email.strip().lower()
+    usuario = db.scalar(select(Usuario).where(Usuario.email == normalized))
+    if usuario is None and cfg.admin_username and cfg.admin_password and cfg.auth_secret:
+        if hmac.compare_digest(normalized, cfg.admin_username.strip().lower()) and hmac.compare_digest(password, cfg.admin_password):
+            usuario = Usuario(nome="Administradora", email=normalized, senha_hash=hash_senha(password), papel="admin", ativo=True)
+            db.add(usuario); db.commit(); db.refresh(usuario)
+    if usuario and usuario.ativo and verificar_senha(password, usuario.senha_hash): return usuario
+    return None
+def criar_cookie_sessao(usuario: Usuario) -> str:
+    return _serializer().dumps({"sub": usuario.email, "role": usuario.papel})
 def validar_sessao(request: Request) -> dict[str, Any]:
     token = request.cookies.get(COOKIE_NAME)
-    if not token:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Autenticação necessária.",
-        )
-    try:
-        payload = _serializer().loads(token, max_age=SESSION_MAX_AGE_SECONDS)
-    except (BadSignature, SignatureExpired):
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Sessão inválida ou expirada.",
-        ) from None
-
-    settings = get_settings()
-    if not isinstance(payload, dict) or payload.get("sub") != settings.admin_username:
-        raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Sessão inválida.",
-        )
+    if not token: raise HTTPException(status_code=401, detail="Autenticação necessária.")
+    try: payload = _serializer().loads(token, max_age=SESSION_MAX_AGE_SECONDS)
+    except (BadSignature, SignatureExpired): raise HTTPException(status_code=401, detail="Sessão inválida ou expirada.") from None
+    if not isinstance(payload, dict) or not payload.get("sub"): raise HTTPException(status_code=401, detail="Sessão inválida.")
     return payload
-
-
 def exigir_admin(request: Request) -> dict[str, Any]:
-    """Dependência para proteger endpoints administrativos."""
+    payload = validar_sessao(request)
+    if payload.get("role") != "admin": raise HTTPException(status_code=403, detail="Acesso restrito à administradora.")
+    return payload
+def exigir_usuario(request: Request) -> dict[str, Any]:
     return validar_sessao(request)

@@ -52,8 +52,24 @@ export const api = {
       });
     },
 
-    async me(): Promise<void> {
-      await request<{ authenticated: boolean }>("/auth/me");
+    async me(): Promise<{ authenticated: boolean; role: string; email: string }> {
+      return request<{ authenticated: boolean; role: string; email: string }>("/auth/me");
+    },
+
+    async solicitarRecuperacao(email: string): Promise<void> {
+      await request("/auth/forgot-password", { method: "POST", body: JSON.stringify({ email }) });
+    },
+
+    async redefinirSenha(token: string, senha: string): Promise<void> {
+      await request("/auth/reset-password", { method: "POST", body: JSON.stringify({ token, senha }) });
+    },
+
+    async cadastrarConvite(token: string, nome: string, senha: string): Promise<void> {
+      await request("/auth/register", { method: "POST", body: JSON.stringify({ token, nome, senha }) });
+    },
+
+    async convidar(email: string, nome: string): Promise<void> {
+      await request("/auth/invitations", { method: "POST", body: JSON.stringify({ email, nome }) });
     },
 
     async logout(): Promise<void> {

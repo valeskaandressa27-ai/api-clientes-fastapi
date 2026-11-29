@@ -5,10 +5,10 @@ from sqlalchemy.orm import Session
 
 from app.database.session import get_db
 from app.schemas.cliente import ClienteCreate, ClienteListResponse, ClienteResponse, ClienteUpdate, ErroResponse
-from app.security import exigir_admin
+from app.security import exigir_usuario
 from app.services.cliente import ClienteService
 
-router = APIRouter(prefix="/api/clientes", tags=["Clientes"], dependencies=[Depends(exigir_admin)])
+router = APIRouter(prefix="/api/clientes", tags=["Clientes"], dependencies=[Depends(exigir_usuario)])
 
 
 @router.post("", response_model=ClienteResponse, status_code=status.HTTP_201_CREATED,

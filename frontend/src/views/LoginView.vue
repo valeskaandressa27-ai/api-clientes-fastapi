@@ -46,8 +46,8 @@ async function entrar() {
 
       <form @submit.prevent="entrar">
         <label class="campo">
-          <span class="campo__rotulo">Usuário</span>
-          <input v-model="username" class="campo__input" type="text" autocomplete="username"
+          <span class="campo__rotulo">E-mail</span>
+          <input v-model="username" class="campo__input" type="email" autocomplete="username"
                  required maxlength="128" :disabled="carregando" />
         </label>
         <label class="campo">
@@ -60,6 +60,10 @@ async function entrar() {
           {{ carregando ? "Entrando..." : "Entrar" }}
         </button>
       </form>
+      <div class="login-links">
+        <router-link to="/recuperar-senha">Esqueci minha senha</router-link>
+        <router-link to="/cadastro">Cadastre-se por convite</router-link>
+      </div>
       <p class="login-footnote">Sua sessão é protegida por cookie seguro e expira após 8 horas.</p>
     </section>
   </main>
