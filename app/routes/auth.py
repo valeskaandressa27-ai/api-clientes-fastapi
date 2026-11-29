@@ -40,7 +40,7 @@ def _consumir_token(db: Session, token: str, finalidade: str) -> TokenAcesso:
 @router.post("/login")
 def login(dados: LoginRequest, response: Response, db: Session = Depends(get_db)):
     cfg = get_settings()
-    if not cfg.auth_secret or not cfg.admin_username or not cfg.admin_password:
+    if not cfg.auth_secret:
         raise HTTPException(status_code=503, detail="Autenticação ainda não configurada no servidor.")
     usuario = autenticar_credenciais(db, dados.username, dados.password)
     if not usuario: raise HTTPException(status_code=401, detail="E-mail ou senha inválidos.")
