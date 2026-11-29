@@ -2,9 +2,9 @@
 
 ![CI](https://github.com/valeskaandressa27-ai/api-clientes-fastapi/actions/workflows/ci.yml/badge.svg)
 
-🚀 **Aplicação na Vercel:** [https://api-clientes-fastapi.vercel.app](https://api-clientes-fastapi.vercel.app)
+🚀 **Demonstração online na Vercel (Preview):** [https://api-clientes-fastapi-git-5e1e46-valeskaandressa27-ais-projects.vercel.app](https://api-clientes-fastapi-git-5e1e46-valeskaandressa27-ais-projects.vercel.app)
 
-📚 **Documentação da API:** [Swagger](https://api-clientes-fastapi.vercel.app/docs)
+📚 **Documentação da API:** [Swagger](https://api-clientes-fastapi-git-5e1e46-valeskaandressa27-ais-projects.vercel.app/docs)
 
 Sistema SaaS multiempresa de gestão de clientes: back-end **FastAPI + PostgreSQL** e front-end **Vue 3 + TypeScript**, publicados como **uma única aplicação**. Cada empresa possui seu próprio espaço de dados, usuários e clientes.
 
@@ -239,9 +239,9 @@ docker run -p 8000:8000 --env-file .env customer-management-dashboard
 
 A aplicação é publicada na Vercel em uma única origem (interface Vue e API FastAPI):
 
-- **Aplicação:** https://api-clientes-fastapi.vercel.app
-- **Health check:** https://api-clientes-fastapi.vercel.app/health
-- **Swagger:** https://api-clientes-fastapi.vercel.app/docs
+- **Demonstração online:** https://api-clientes-fastapi-git-5e1e46-valeskaandressa27-ais-projects.vercel.app
+- **Health check:** https://api-clientes-fastapi-git-5e1e46-valeskaandressa27-ais-projects.vercel.app/health
+- **Swagger:** https://api-clientes-fastapi-git-5e1e46-valeskaandressa27-ais-projects.vercel.app/docs
 
 As variáveis de ambiente de produção e a conexão com o PostgreSQL devem estar configuradas no projeto da Vercel antes da liberação para uso.
 
