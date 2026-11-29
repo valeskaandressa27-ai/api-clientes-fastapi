@@ -4,32 +4,20 @@ import { useRoute, useRouter } from "vue-router";
 import AppSidebar from "@/components/AppSidebar.vue";
 import ToastContainer from "@/components/ToastContainer.vue";
 import { api } from "@/services/api";
-
 const sidebarAberta = ref(false);
 const rota = useRoute();
 const router = useRouter();
-
+const rotasPublicas = ["login", "cadastro", "recuperar-senha", "redefinir-senha"];
 async function sair() {
-  try {
-    await api.auth.logout();
-  } finally {
-    await router.replace({ name: "login" });
-  }
+  try { await api.auth.logout(); }
+  finally { await router.replace({ name: "login" }); }
 }
 </script>
-
 <template>
-  <router-view v-if="rota.name === 'login'" />
-
+  <router-view v-if="rotasPublicas.includes(String(rota.name))" />
   <div v-else class="app-shell">
     <AppSidebar :aberta="sidebarAberta" @fechar="sidebarAberta = false" />
-    <div
-      v-if="sidebarAberta"
-      class="modal-fundo"
-      style="background: rgba(17, 20, 24, 0.35); z-index: 30"
-      @click="sidebarAberta = false"
-    ></div>
-
+    <div v-if="sidebarAberta" class="modal-fundo" style="background: rgba(17, 20, 24, 0.35); z-index: 30" @click="sidebarAberta = false"></div>
     <div class="conteudo">
       <header class="topbar">
         <div style="display: flex; align-items: center; gap: 12px">
@@ -42,9 +30,7 @@ async function sair() {
         </div>
         <button class="btn btn--texto btn--pequeno" type="button" @click="sair">Sair</button>
       </header>
-      <main class="pagina">
-        <router-view />
-      </main>
+      <main class="pagina"><router-view /></main>
     </div>
     <ToastContainer />
   </div>
