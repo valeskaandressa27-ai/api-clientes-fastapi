@@ -1,11 +1,15 @@
 """Modelo ORM da tabela de clientes."""
 from datetime import datetime
-from sqlalchemy import DateTime, ForeignKey, String, func
+from sqlalchemy import DateTime, ForeignKey, String, UniqueConstraint, func
 from sqlalchemy.orm import Mapped, mapped_column
 from app.database.session import Base
 
 class Cliente(Base):
     __tablename__ = "clientes"
+    __table_args__ = (
+        UniqueConstraint("empresa_id", "email", name="uq_clientes_empresa_email"),
+        UniqueConstraint("empresa_id", "cpf", name="uq_clientes_empresa_cpf"),
+    )
     id: Mapped[int] = mapped_column(primary_key=True, autoincrement=True)
     empresa_id: Mapped[int] = mapped_column(ForeignKey("empresas.id", ondelete="CASCADE"), nullable=False, index=True)
     nome: Mapped[str] = mapped_column(String(150), nullable=False)
