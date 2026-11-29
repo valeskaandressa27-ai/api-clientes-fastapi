@@ -32,7 +32,7 @@ def _novo_token(db: Session, email: str, finalidade: str, minutos: int) -> str:
 def _consumir_token(db: Session, token: str, finalidade: str) -> TokenAcesso:
     digest = hashlib.sha256(token.encode()).hexdigest()
     registro = db.scalar(select(TokenAcesso).where(TokenAcesso.token_hash == digest,
-        TokenAcesso.finalidade == finalidade, TokenAcesso.usado_em.is_(None)))
+        TokenAcesso.finalidade == finalidade, TokenAcesso.usado_em.is_(None)).with_for_update())
     agora = datetime.now(timezone.utc)
     if not registro or registro.expira_em.replace(tzinfo=timezone.utc) <= agora:
         raise HTTPException(status_code=400, detail="Link inválido ou expirado. Solicite um novo.")
@@ -60,15 +60,20 @@ def forgot_password(dados: EmailRequest, db: Session = Depends(get_db)):
     email = dados.email.strip().lower()
     usuario = db.scalar(select(Usuario).where(Usuario.email == email, Usuario.ativo.is_(True)))
     cfg = get_settings()
+    if not all((cfg.smtp_host, cfg.smtp_user, cfg.smtp_password, cfg.smtp_from)):
+        raise HTTPException(status_code=503, detail="Serviço de e-mail ainda não configurado no servidor.")
     if not usuario and cfg.admin_username and email == cfg.admin_username.strip().lower() and cfg.admin_password:
         usuario = Usuario(nome="Administradora", email=email, senha_hash=hash_senha(cfg.admin_password), papel="admin", ativo=True)
         db.add(usuario); db.commit()
     if usuario:
-        token = _novo_token(db, email, "reset", 30)
-        link = cfg.app_base_url.rstrip("/") + "/redefinir-senha?token=" + token
-        try: enviar_email(email, "Recuperação de senha - Customer Management",
-            "O link para redefinir sua senha expira em 30 minutos e só pode ser usado uma vez:\n\n" + link)
-        except Exception: logging.getLogger(__name__).exception("Falha ao enviar e-mail de recuperação.")
+        recente = db.scalar(select(TokenAcesso).where(TokenAcesso.email == email,
+            TokenAcesso.finalidade == "reset",
+            TokenAcesso.criado_em >= datetime.now(timezone.utc) - timedelta(minutes=3)))
+        if not recente:
+            token = _novo_token(db, email, "reset", 30)
+            link = cfg.app_base_url.rstrip("/") + "/redefinir-senha?token=" + token
+            enviar_email(email, "Recuperação de senha - Customer Management",
+                "O link para redefinir sua senha expira em 30 minutos e só pode ser usado uma vez:\n\n" + link)
     return {"message": "Se o e-mail estiver cadastrado, você receberá instruções para recuperar o acesso."}
 @router.post("/reset-password")
 def reset_password(dados: ResetRequest, db: Session = Depends(get_db)):
@@ -82,7 +87,10 @@ def convidar_usuario(dados: ConviteRequest, _: Annotated[dict, Depends(exigir_ad
     email = dados.email.strip().lower()
     if db.scalar(select(Usuario).where(Usuario.email == email)):
         raise HTTPException(status_code=409, detail="Já existe uma conta com esse e-mail.")
-    cfg = get_settings(); token = _novo_token(db, email, "invite", 1440)
+    cfg = get_settings()
+    if not all((cfg.smtp_host, cfg.smtp_user, cfg.smtp_password, cfg.smtp_from)):
+        raise HTTPException(status_code=503, detail="Serviço de e-mail ainda não configurado no servidor.")
+    token = _novo_token(db, email, "invite", 1440)
     link = cfg.app_base_url.rstrip("/") + "/cadastro?token=" + token
     enviar_email(email, "Convite de acesso - Customer Management",
         "Olá, " + dados.nome + ". Seu convite expira em 24 horas e só pode ser usado uma vez:\n\n" + link)
