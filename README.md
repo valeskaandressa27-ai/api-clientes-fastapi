@@ -170,7 +170,7 @@ chamada a `/api/*` para `http://localhost:8000` (configurado em
 `vite.config.ts`), então não é preciso configurar CORS manualmente em
 desenvolvimento nem definir `VITE_API_URL`.
 
-### 3. Build de produção completo (opcional, para testar como no Render)
+### 3. Build de produção completo (opcional, para testar localmente)
 
 ```bash
 cd frontend && npm install && npm run build && cd ..
