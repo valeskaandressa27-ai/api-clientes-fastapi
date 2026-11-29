@@ -2,9 +2,9 @@
 
 ![CI](https://github.com/valeskaandressa27-ai/api-clientes-fastapi/actions/workflows/ci.yml/badge.svg)
 
-🚀 **Demonstração online na Vercel (Preview):** [https://api-clientes-fastapi-git-5e1e46-valeskaandressa27-ais-projects.vercel.app](https://api-clientes-fastapi-git-5e1e46-valeskaandressa27-ais-projects.vercel.app)
+🚀 **Acessar demonstração online (Preview):** [https://api-clientes-fastapi-git-5e1e46-valeskaandressa27-ais-projects.vercel.app](https://api-clientes-fastapi-git-5e1e46-valeskaandressa27-ais-projects.vercel.app)
 
-📚 **Documentação da API:** [Swagger](https://api-clientes-fastapi-git-5e1e46-valeskaandressa27-ais-projects.vercel.app/docs)
+📚 **Documentação da API (Swagger):** [https://api-clientes-fastapi-git-5e1e46-valeskaandressa27-ais-projects.vercel.app/docs](https://api-clientes-fastapi-git-5e1e46-valeskaandressa27-ais-projects.vercel.app/docs)
 
 Sistema SaaS multiempresa de gestão de clientes: back-end **FastAPI + PostgreSQL** e front-end **Vue 3 + TypeScript**, publicados como **uma única aplicação**. Cada empresa possui seu próprio espaço de dados, usuários e clientes.
 
@@ -118,7 +118,7 @@ página do Vue, enquanto `/api/clientes` é o endpoint da API). Veja mais em
 | PUT    | /api/clientes/{id}         | Atualizar cliente                   |
 | DELETE | /api/clientes/{id}         | Excluir cliente                     |
 | GET    | /api/dashboard/resumo      | Métricas agregadas para o dashboard |
-| POST   | /api/auth/register           | Cadastrar empresa e primeiro administrador |\n| POST   | /api/auth/register-invitation | Concluir convite de colaborador |\n| POST   | /api/auth/invitations        | Convidar colaborador da empresa |\n| POST   | /api/auth/login             | Iniciar sessão da empresa       |
+| POST   | /api/auth/login             | Iniciar sessão administrativa       |
 | GET    | /api/auth/me                | Verificar sessão ativa              |
 | POST   | /api/auth/logout            | Encerrar sessão                     |
 | GET    | /health                    | Verificar API                       |
@@ -226,7 +226,7 @@ O `Dockerfile` é multi-stage:
    Python, copia o código do back-end e copia o `frontend/dist` gerado no
    stage anterior. Ao iniciar, roda `alembic upgrade head` e depois
    `uvicorn`, respeitando a variável `PORT` do ambiente (com fallback para
-   `8000` fora do Render).
+   `8000` fora do ambiente de deploy).
 
 Build e execução local (requer Docker instalado):
 
@@ -239,11 +239,11 @@ docker run -p 8000:8000 --env-file .env customer-management-dashboard
 
 A aplicação é publicada na Vercel em uma única origem (interface Vue e API FastAPI):
 
-- **Demonstração online:** https://api-clientes-fastapi-git-5e1e46-valeskaandressa27-ais-projects.vercel.app
+- **Aplicação:** https://api-clientes-fastapi-git-5e1e46-valeskaandressa27-ais-projects.vercel.app
 - **Health check:** https://api-clientes-fastapi-git-5e1e46-valeskaandressa27-ais-projects.vercel.app/health
 - **Swagger:** https://api-clientes-fastapi-git-5e1e46-valeskaandressa27-ais-projects.vercel.app/docs
 
-As variáveis de ambiente de produção e a conexão com o PostgreSQL devem estar configuradas no projeto da Vercel antes da liberação para uso.
+As variáveis de ambiente de produção e a conexão com o PostgreSQL devem ser configuradas nas configurações do projeto na Vercel. Não versione credenciais ou arquivos `.env`.
 
 ## Segurança
 
@@ -253,7 +253,7 @@ As variáveis de ambiente de produção e a conexão com o PostgreSQL devem esta
 - A sessão usa cookie assinado, `HttpOnly`, `SameSite=Strict`, validade de 8 horas
   e atributo `Secure` em produção (HTTPS).
 - `AUTH_SECRET` deve ser um segredo aleatório longo e exclusivo, armazenado como
-  variável secreta na Vercel. Nunca reutilize uma chave de exemplo.
+  variável secreta na plataforma de deploy. Nunca reutilize uma chave de exemplo.
 - Se qualquer uma das três variáveis de autenticação estiver ausente, a API
   administrativa responde com `503` (fail closed); não existe fallback de senha.
 - `/health` permanece público para monitoramento e não retorna dados de clientes.
