@@ -12,6 +12,7 @@ Sistema SaaS multiempresa de gestão de clientes: back-end **FastAPI + PostgreSQ
 ## Sumário
 
 - [Visão geral](#visão-geral)
+- [Captura de tela](#captura-de-tela)
 - [Tecnologias](#tecnologias)
 - [Arquitetura](#arquitetura)
 - [Funcionalidades](#funcionalidades)
@@ -24,6 +25,10 @@ Sistema SaaS multiempresa de gestão de clientes: back-end **FastAPI + PostgreSQ
 - [Deploy na Vercel](#deploy-na-vercel)
 - [Segurança](#segurança)
 - [Decisões técnicas](#decisões-técnicas)
+
+## Captura de tela
+
+![Dashboard do sistema de gestão de clientes](screenshots/Screenshot_20261130_182242_Chrome.jpg)
 
 ## Visão geral
 
