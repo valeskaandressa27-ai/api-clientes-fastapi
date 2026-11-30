@@ -83,6 +83,17 @@ consumindo a API REST real, sem dados mockados.
 Fluxo de uma requisição da API: **routes → services → repositories → models**.
 O front-end nunca acessa o banco diretamente — tudo passa pela API REST.
 
+```mermaid
+flowchart LR
+  U[Usuário] --> FE[Vue 3 + TypeScript]
+  FE --> API[FastAPI REST /api]
+  API --> R[Routes]
+  R --> S[Services]
+  S --> REP[Repositories]
+  REP --> DB[(PostgreSQL)]
+  API --> AUTH[Autenticação]
+```
+
 ## Funcionalidades
 
 **Dashboard**
